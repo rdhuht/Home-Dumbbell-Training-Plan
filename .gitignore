@@ -1,0 +1,13 @@
+# Python
+__pycache__/
+*.py[cod]
+
+# Site build output (rebuilt by CI from markdown sources)
+site/public/
+site/screenshots/
+
+# OS / editor
+.DS_Store
+Thumbs.db
+.vscode/
+.idea/
