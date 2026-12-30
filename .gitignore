@@ -5,6 +5,7 @@ __pycache__/
 # Site build output (rebuilt by CI from markdown sources)
 site/public/
 site/screenshots/
+.tmp-gh-pages/
 
 # OS / editor
 .DS_Store
