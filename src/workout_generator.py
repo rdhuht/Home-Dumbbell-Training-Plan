@@ -1,7 +1,17 @@
 """
 Home Dumbbell Training Plan Generator
 居家哑铃训练计划生成器
+
+动作库定义在 exercise_data.py（与网站跟练页共用同一数据源）。
 """
+
+import os
+import sys
+
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+
+from exercise_data import EXERCISES, MUSCLE_LABELS, MUSCLE_ORDER
+
 
 class WorkoutGenerator:
     def __init__(self, level="beginner", days_per_week=3, mode="fullbody"):
@@ -16,52 +26,34 @@ class WorkoutGenerator:
         self.exercise_library = self._init_exercises()
 
     def _init_exercises(self):
-        # 动作库：肌群 - 动作名称 - 新手参数 - 进阶参数 - 休息时长
+        """从共享动作库构建生成器所需的精简结构"""
         return {
-            "chest": [
-                {"name": "Dumbbell Bench Press", "beginner": "3 sets × 12 reps", "intermediate": "4 sets × 10 reps", "rest": "60s"},
-                {"name": "Incline Dumbbell Press", "beginner": "3 sets × 10 reps", "intermediate": "4 sets × 8 reps", "rest": "60s"},
-                {"name": "Dumbbell Fly", "beginner": "3 sets × 12 reps", "intermediate": "3 sets × 10 reps", "rest": "45s"}
-            ],
-            "back": [
-                {"name": "Bent-Over Dumbbell Row", "beginner": "3 sets × 12 reps/side", "intermediate": "4 sets × 10 reps/side", "rest": "60s"},
-                {"name": "Single-Arm Dumbbell Row", "beginner": "3 sets × 10 reps/side", "intermediate": "4 sets × 10 reps/side", "rest": "60s"},
-                {"name": "Dumbbell Shrug", "beginner": "3 sets × 15 reps", "intermediate": "4 sets × 12 reps", "rest": "45s"}
-            ],
-            "shoulder": [
-                {"name": "Dumbbell Shoulder Press", "beginner": "3 sets × 12 reps", "intermediate": "4 sets × 10 reps", "rest": "60s"},
-                {"name": "Lateral Raise", "beginner": "3 sets × 15 reps", "intermediate": "4 sets × 12 reps", "rest": "45s"},
-                {"name": "Front Raise", "beginner": "3 sets × 12 reps", "intermediate": "3 sets × 10 reps", "rest": "45s"}
-            ],
-            "arm": [
-                {"name": "Dumbbell Bicep Curl", "beginner": "3 sets × 12 reps", "intermediate": "4 sets × 10 reps", "rest": "45s"},
-                {"name": "Hammer Curl", "beginner": "3 sets × 12 reps", "intermediate": "3 sets × 10 reps", "rest": "45s"},
-                {"name": "Overhead Tricep Extension", "beginner": "3 sets × 12 reps", "intermediate": "4 sets × 10 reps", "rest": "45s"}
-            ],
-            "leg": [
-                {"name": "Dumbbell Goblet Squat", "beginner": "3 sets × 15 reps", "intermediate": "4 sets × 12 reps", "rest": "60s"},
-                {"name": "Dumbbell Romanian Deadlift", "beginner": "3 sets × 12 reps", "intermediate": "4 sets × 10 reps", "rest": "60s"},
-                {"name": "Dumbbell Reverse Lunge", "beginner": "3 sets × 10 reps/side", "intermediate": "3 sets × 12 reps/side", "rest": "45s"}
-            ],
-            "core": [
-                {"name": "Dumbbell Plank", "beginner": "3 sets × 30s", "intermediate": "3 sets × 60s", "rest": "30s"},
-                {"name": "Dumbbell Russian Twist", "beginner": "3 sets × 15 reps/side", "intermediate": "3 sets × 20 reps/side", "rest": "30s"}
+            mg: [
+                {
+                    "name": ex["name"],
+                    "name_cn": ex["name_cn"],
+                    "beginner": ex["beginner"],
+                    "intermediate": ex["intermediate"],
+                    "rest": ex["rest"],
+                    "cues": ex["cues"],
+                    "mistakes": ex["mistakes"],
+                }
+                for ex in items
             ]
+            for mg, items in EXERCISES.items()
         }
 
     def generate_fullbody_plan(self):
         """生成全身训练单课内容"""
-        muscle_groups = ["chest", "back", "shoulder", "arm", "leg", "core"]
         plan = []
-        for mg in muscle_groups:
+        for mg in MUSCLE_ORDER:
             # 每个肌群选取2个核心动作
-            exercises = self.exercise_library[mg][:2]
-            for ex in exercises:
+            for ex in self.exercise_library[mg][:2]:
                 plan.append({
                     "muscle_group": mg,
                     "name": ex["name"],
                     "params": ex[self.level],
-                    "rest": ex["rest"]
+                    "rest": ex["rest"],
                 })
         return plan
 
@@ -85,7 +77,7 @@ class WorkoutGenerator:
                         "muscle_group": mg,
                         "name": ex["name"],
                         "params": ex[self.level],
-                        "rest": ex["rest"]
+                        "rest": ex["rest"],
                     })
             plan.append({"session": session, "exercises": exercises})
         return plan
@@ -116,6 +108,7 @@ class WorkoutGenerator:
             for idx, ex in enumerate(fullbody_workout, 1):
                 print(f"{idx}. {ex['name']:30} | {ex['params']:20} | Rest: {ex['rest']}")
             print("\nRest 1 day between training days\n")
+
 
 if __name__ == "__main__":
     # 示例：生成新手每周3练全身计划

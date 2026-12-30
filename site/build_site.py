@@ -1,6 +1,6 @@
 """
-Home Dumbbell Training Plan - Static Site Builder
-将仓库中的 Markdown 文档构建为可部署的静态网站。
+Home Dumbbell Training Plan - 静态站点构建器
+Home Dumbbell Training Plan - Static site builder
 
 用法:
     python site/build_site.py
@@ -12,12 +12,19 @@ import os
 import re
 import shutil
 import html
+import json
+import sys
 
 import markdown
 
 BASE_DIR = os.path.dirname(os.path.abspath(__file__))
 REPO_DIR = os.path.dirname(BASE_DIR)
 PUBLIC_DIR = os.path.join(BASE_DIR, "public")
+
+sys.path.insert(0, os.path.join(REPO_DIR, "src"))
+
+from exercise_data import EXERCISES, MUSCLE_LABELS, MUSCLE_ORDER  # noqa: E402
+import illustrations  # noqa: E402
 
 # 页面标题 -> 源文件路径
 PAGES = [
@@ -30,6 +37,7 @@ PAGES = [
 
 NAV = [
     ("index.html", "首页", "Home"),
+    ("follow.html", "跟练", "Follow"),
     ("beginner-plan.html", "新手3练", "Beginner"),
     ("intermediate-plan.html", "进阶4练", "Intermediate"),
     ("training-guide.html", "训练指南", "Guide"),
@@ -159,21 +167,23 @@ footer.site .wrap { display: flex; justify-content: space-between; gap: 14px; fl
 def build_nav(active):
     items = []
     for href, zh, en in NAV:
-        cls = " class=\"active\"" if href == active else ""
+        cls = ' class="active"' if href == active else ""
         items.append(f'<a href="{href}"{cls}>{zh}</a>')
     return "\n      ".join(items)
 
 
-def page_template(active, title, body, heading=None):
-    heading_html = f'<h1>{html.escape(heading)}</h1>\n' if heading else ''
+def page_template(active, title, body, heading=None, extra_head="", extra_js=""):
+    heading_html = f'<h1>{html.escape(heading)}</h1>\n' if heading else ""
     return f"""<!DOCTYPE html>
 <html lang="zh-CN">
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>{html.escape(title)} - 居家哑铃训练计划</title>
-<meta name="description" content="居家哑铃训练计划：分难度训练方案、标准化动作库与渐进超负荷规则。">
+<meta name="description" content="居家哑铃训练计划：跟练播放器、动作示意图库、分难度训练方案与渐进超负荷规则。">
 <link rel="stylesheet" href="style.css">
+<link rel="stylesheet" href="player.css">
+{extra_head}
 </head>
 <body>
 <header class="site">
@@ -197,6 +207,7 @@ def page_template(active, title, body, heading=None):
     <span>GitHub Pages 静态站点</span>
   </div>
 </footer>
+{extra_js}
 </body>
 </html>
 """
@@ -205,7 +216,7 @@ def page_template(active, title, body, heading=None):
 HOME_BODY = """
 <section class="hero">
   <h1>居家哑铃训练计划</h1>
-  <p class="sub">面向无健身房条件人群的系统化哑铃训练方案：分难度计划、标准化动作库、渐进超负荷规则，无需大型器械即可落地执行。</p>
+  <p class="sub">面向无健身房条件人群的系统化哑铃训练方案：跟练播放器、动作示意图库、分难度计划与渐进超负荷规则，无需大型器械即可落地执行。</p>
   <div class="meta">
     <span class="tag">新手入门</span>
     <span class="tag">进阶提升</span>
@@ -215,6 +226,11 @@ HOME_BODY = """
 </section>
 
 <div class="cards">
+  <div class="card">
+    <h3>跟练模式</h3>
+    <p>逐动作推进的计时播放器：示意图 + 要点 + 常见错误，休息倒计时与中文语音播报。</p>
+    <a class="btn" href="follow.html">开始跟练</a>
+  </div>
   <div class="card">
     <h3>新手全身训练（每周3练）</h3>
     <p>9个动作覆盖全身，单次 40-50 分钟，隔天执行。零基础首选入门路径。</p>
@@ -261,17 +277,102 @@ HOME_BODY = """
 
 <h2>项目结构</h2>
 <pre><code>├── docs/          # 需求文档与训练指南资料
-├── src/           # 训练计划生成代码
+├── src/           # 动作库数据 + 训练计划生成代码
 ├── plans/         # 现成训练计划文档
-└── site/          # 静态站点构建脚本</code></pre>
+└── site/          # 静态站点构建脚本（示意图 / 跟练播放器）</code></pre>
 
 <h2>支持的训练模式</h2>
 <ul>
+  <li>✅ 跟练播放器（示意图 + 要点 + 语音播报）</li>
   <li>✅ 新手全身训练（每周3练）</li>
   <li>✅ 进阶上下肢分化（每周4练）</li>
   <li>✅ 全动作库覆盖六大肌群</li>
 </ul>
 """
+
+
+# ---------------- 跟练页 ----------------
+
+def _ex_card(ex, level):
+    params = ex[level]
+    cues = "".join(f"<li>{html.escape(c)}</li>" for c in ex["cues"])
+    bad = "".join(f"<li>{html.escape(m)}</li>" for m in ex["mistakes"])
+    return f"""
+    <div class="ex-card">
+      <div class="ex-card-top">
+        <div class="ex-card-art">{illustrations.render(ex['art'])}</div>
+        <div>
+          <h3>{html.escape(ex['name_cn'])}</h3>
+          <p class="en">{html.escape(ex['name'])}</p>
+          <div class="spec">{html.escape(params)} · 休息 {html.escape(ex['rest'])}</div>
+          <div class="spec" style="color:var(--muted);font-weight:400">{html.escape(MUSCLE_LABELS[mg_of(ex)])}</div>
+        </div>
+      </div>
+      <h4 class="wl-subhead">动作要点</h4>
+      <ul class="wl-cues">{cues}</ul>
+      <h4 class="wl-subhead wl-subhead-bad">常见错误</h4>
+      <ul class="wl-mistakes">{bad}</ul>
+    </div>"""
+
+
+def mg_of(ex):
+    for mg, items in EXERCISES.items():
+        if ex in items:
+            return mg
+    return "chest"
+
+
+def _player_data(level):
+    """跟练播放器的动作序列（新手全身顺序）"""
+    order = [
+        ("leg", 0), ("chest", 0), ("back", 0), ("shoulder", 0),
+        ("arm", 0), ("arm", 2), ("leg", 1), ("shoulder", 1), ("core", 0),
+    ]
+    data = []
+    for mg, i in order:
+        ex = EXERCISES[mg][i]
+        data.append({
+            "name": ex["name"],
+            "name_cn": ex["name_cn"],
+            "params": ex[level],
+            "rest": ex["rest"],
+            "mg": MUSCLE_LABELS[mg],
+            "art": illustrations.render(ex["art"]),
+            "cues": ex["cues"],
+            "mistakes": ex["mistakes"],
+        })
+    return data
+
+
+FOLLOW_BODY = """
+<section class="hero" style="padding-bottom:20px">
+  <h1 style="font-size:32px">跟练模式</h1>
+  <p class="sub">逐个动作推进：显示示意图、动作要点与常见错误；组间自动倒计时休息，并支持中文语音播报。适合手机放在旁边，屏幕朝上跟着做。</p>
+</section>
+
+<div class="wl" id="wl-player">
+  <div class="wl-phase">新手全身 · 每周3练</div>
+</div>
+
+<p style="color:var(--muted);font-size:13px">提示：语音播报使用浏览器内置的 Web Speech API。若无声音，请检查系统是否安装了中文语音包；也可直接使用「🔊 语音」按钮手动重播当前动作。</p>
+
+<h2>动作库</h2>
+<p style="color:var(--muted)">全部 17 个动作的示意图、要点与易错点。训练中拿不准某个动作时，可在此对照。</p>
+"""
+
+
+def build_follow_body():
+    parts = [FOLLOW_BODY]
+    for mg in MUSCLE_ORDER:
+        items = EXERCISES[mg]
+        cards = "".join(_ex_card(ex, "beginner") for ex in items)
+        parts.append(f"""
+<div class="mg-block">
+  <h2>{MUSCLE_LABELS[mg]}</h2>
+  <p class="mg-sub">{len(items)} 个动作</p>
+</div>
+<div class="ex-grid">{cards}</div>""")
+    return "\n".join(parts)
 
 
 def render_md(path):
@@ -295,6 +396,17 @@ def main():
     with open(os.path.join(PUBLIC_DIR, "index.html"), "w", encoding="utf-8") as f:
         f.write(page_template("index.html", "Home Dumbbell Training Plan", HOME_BODY))
 
+    # 跟练页
+    data_json = json.dumps(_player_data("beginner"), ensure_ascii=False)
+    follow_js = (f'<script>window.WORKOUT_DATA = {data_json};</script>\n'
+                 '<script src="player.js"></script>\n'
+                 '<script>document.addEventListener("DOMContentLoaded",function(){'
+                 'createWorkoutPlayer(document.getElementById("wl-player"),'
+                 '"新手全身 · 每周3练");});</script>')
+    with open(os.path.join(PUBLIC_DIR, "follow.html"), "w", encoding="utf-8") as f:
+        f.write(page_template("follow.html", "跟练", build_follow_body(),
+                              heading=None, extra_js=follow_js))
+
     # 其余页面：保留文档首个 h1 作为页面标题
     for slug, src, title in PAGES:
         if slug == "index":
@@ -309,6 +421,10 @@ def main():
     # 静态资源
     with open(os.path.join(PUBLIC_DIR, "style.css"), "w", encoding="utf-8") as f:
         f.write(CSS)
+    with open(os.path.join(PUBLIC_DIR, "player.css"), "w", encoding="utf-8") as f:
+        f.write(open(os.path.join(BASE_DIR, "player.css"), "r", encoding="utf-8").read())
+    with open(os.path.join(PUBLIC_DIR, "player.js"), "w", encoding="utf-8") as f:
+        f.write(open(os.path.join(BASE_DIR, "player.js"), "r", encoding="utf-8").read())
 
     # 404
     with open(os.path.join(PUBLIC_DIR, "404.html"), "w", encoding="utf-8") as f:
