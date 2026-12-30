@@ -1,0 +1,113 @@
+/* ============================================================
+   跟练播放器 / 动作详情
+   ============================================================ */
+.wl {
+  background: var(--panel);
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+  padding: 18px;
+  margin: 26px 0;
+}
+.wl-phase {
+  font-size: 12px; letter-spacing: .12em; text-transform: uppercase;
+  color: var(--muted); margin-bottom: 12px;
+}
+.wl-stage {
+  display: grid;
+  grid-template-columns: 220px 1fr;
+  gap: 22px;
+  align-items: start;
+}
+.wl-stage > * { min-width: 0; }
+.wl-info > * { margin-left: 0; margin-right: 0; }
+.wl-art {
+  background: #12161b;
+  border: 1px solid var(--line);
+  border-radius: 10px;
+  padding: 10px;
+  display: grid; place-items: center;
+  min-height: 200px;
+}
+.wl-art svg { width: 100%; height: auto; display: block; }
+.wl-title { margin: 0 0 2px; font-size: 22px; }
+.wl-cn { margin: 0 0 12px; color: var(--muted); font-size: 14px; }
+.wl-meta { display: flex; gap: 8px; flex-wrap: wrap; margin-bottom: 14px; }
+.wl-chip {
+  background: var(--panel-2); border: 1px solid var(--line);
+  border-radius: 7px; padding: 5px 11px; font-size: 13px; color: var(--muted);
+}
+.wl-chip b { color: var(--accent); font-weight: 600; margin-right: 5px; }
+.wl-counter {
+  font-size: 30px; font-weight: 800; color: var(--accent);
+  font-variant-numeric: tabular-nums; margin: 0 0 12px;
+}
+.wl-cues, .wl-mistakes {
+  margin: 0 0 10px; padding-left: 20px; font-size: 14px; list-style: disc;
+}
+.wl-subhead {
+  margin: 12px 0 5px; font-size: 12px; color: var(--muted);
+  text-transform: uppercase; letter-spacing: .08em;
+}
+.wl-subhead-bad { color: #fca5a5; }
+.prose .wl-cues li, .prose .wl-mistakes li { margin-bottom: 4px; }
+.prose .wl-cues { color: var(--text); }
+.prose .wl-mistakes { color: #fca5a5; }
+.wl-bar {
+  height: 6px; background: var(--panel-2); border-radius: 3px;
+  overflow: hidden; margin: 16px 0 14px;
+}
+.wl-bar-fill {
+  height: 100%; width: 0; border-radius: 3px;
+  background: linear-gradient(90deg, var(--accent), var(--accent-dim));
+  transition: width .35s ease;
+}
+.wl-controls { display: flex; gap: 10px; flex-wrap: wrap; }
+.wl-btn {
+  background: var(--panel-2); border: 1px solid var(--line); color: var(--text);
+  border-radius: 8px; padding: 10px 16px; font-size: 14px; cursor: pointer;
+  transition: .15s; font-family: inherit;
+}
+.wl-btn:hover { border-color: var(--accent-dim); }
+.wl-btn-main { background: var(--accent); color: #06240f; border-color: var(--accent); font-weight: 700; }
+.wl-btn-main:hover { background: var(--accent-dim); }
+.wl-btn-ghost { background: transparent; }
+
+/* 动作卡片网格 */
+.ex-grid {
+  display: grid; gap: 16px;
+  grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+  margin: 24px 0;
+}
+.ex-card {
+  background: var(--panel); border: 1px solid var(--line);
+  border-radius: var(--radius); padding: 16px;
+}
+.ex-card-top { display: flex; gap: 14px; align-items: flex-start; }
+.ex-card-art {
+  flex: 0 0 104px; background: #12161b; border: 1px solid var(--line);
+  border-radius: 8px; padding: 6px;
+}
+.ex-card-art svg { width: 100%; height: auto; display: block; }
+.ex-card h3 { margin: 0 0 2px; font-size: 16px; }
+.ex-card .en { margin: 0 0 8px; color: var(--muted); font-size: 12px; }
+.ex-card .spec {
+  font-size: 13px; color: var(--accent); font-weight: 600; margin-bottom: 8px;
+}
+.ex-card h4 {
+  margin: 12px 0 5px; font-size: 12px; color: var(--muted);
+  text-transform: uppercase; letter-spacing: .08em;
+}
+.ex-card ul { margin: 0; padding-left: 18px; font-size: 13px; }
+.ex-card li { margin-bottom: 3px; color: var(--text); }
+.ex-card .bad li { color: #fca5a5; }
+
+@media (max-width: 720px) {
+  .wl-stage { grid-template-columns: 1fr; }
+  .wl-art { max-width: 220px; margin: 0 auto; }
+  .wl-btn { flex: 1 1 auto; }
+}
+
+/* 肌群分区标题 */
+.mg-block { margin: 30px 0 12px; }
+.mg-block h2 { margin-bottom: 4px; }
+.mg-block .mg-sub { color: var(--muted); font-size: 13px; margin: 0; }

@@ -4,8 +4,10 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Home Dumbbell Training Plan - 居家哑铃训练计划</title>
-<meta name="description" content="居家哑铃训练计划：分难度训练方案、标准化动作库与渐进超负荷规则。">
+<meta name="description" content="居家哑铃训练计划：跟练播放器、动作示意图库、分难度训练方案与渐进超负荷规则。">
 <link rel="stylesheet" href="style.css">
+<link rel="stylesheet" href="player.css">
+
 </head>
 <body>
 <header class="site">
@@ -13,6 +15,7 @@
     <div class="brand"><span class="mark">DB</span>居家哑铃训练计划</div>
     <nav class="site">
       <a href="index.html" class="active">首页</a>
+      <a href="follow.html">跟练</a>
       <a href="beginner-plan.html">新手3练</a>
       <a href="intermediate-plan.html">进阶4练</a>
       <a href="training-guide.html">训练指南</a>
@@ -26,7 +29,7 @@
 
 <section class="hero">
   <h1>居家哑铃训练计划</h1>
-  <p class="sub">面向无健身房条件人群的系统化哑铃训练方案：分难度计划、标准化动作库、渐进超负荷规则，无需大型器械即可落地执行。</p>
+  <p class="sub">面向无健身房条件人群的系统化哑铃训练方案：跟练播放器、动作示意图库、分难度计划与渐进超负荷规则，无需大型器械即可落地执行。</p>
   <div class="meta">
     <span class="tag">新手入门</span>
     <span class="tag">进阶提升</span>
@@ -36,6 +39,11 @@
 </section>
 
 <div class="cards">
+  <div class="card">
+    <h3>跟练模式</h3>
+    <p>逐动作推进的计时播放器：示意图 + 要点 + 常见错误，休息倒计时与中文语音播报。</p>
+    <a class="btn" href="follow.html">开始跟练</a>
+  </div>
   <div class="card">
     <h3>新手全身训练（每周3练）</h3>
     <p>9个动作覆盖全身，单次 40-50 分钟，隔天执行。零基础首选入门路径。</p>
@@ -82,12 +90,13 @@
 
 <h2>项目结构</h2>
 <pre><code>├── docs/          # 需求文档与训练指南资料
-├── src/           # 训练计划生成代码
+├── src/           # 动作库数据 + 训练计划生成代码
 ├── plans/         # 现成训练计划文档
-└── site/          # 静态站点构建脚本</code></pre>
+└── site/          # 静态站点构建脚本（示意图 / 跟练播放器）</code></pre>
 
 <h2>支持的训练模式</h2>
 <ul>
+  <li>✅ 跟练播放器（示意图 + 要点 + 语音播报）</li>
   <li>✅ 新手全身训练（每周3练）</li>
   <li>✅ 进阶上下肢分化（每周4练）</li>
   <li>✅ 全动作库覆盖六大肌群</li>
@@ -102,5 +111,6 @@
     <span>GitHub Pages 静态站点</span>
   </div>
 </footer>
+
 </body>
 </html>
