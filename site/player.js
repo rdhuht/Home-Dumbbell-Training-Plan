@@ -88,6 +88,8 @@
       artBox.innerHTML = ex.art || "";
       title.textContent = ex.name_cn || "";
       cn.textContent = ex.name || "";
+      cuesHead.style.display = "";
+      mistakesHead.style.display = "";
       meta.innerHTML = "";
       ["组数次数", "休息", "肌群"].forEach((k, i) => {
         const vals = [ex.params, ex.rest, ex.mg];
@@ -109,6 +111,8 @@
       meta.innerHTML = "";
       cues.innerHTML = "";
       mistakes.innerHTML = "";
+      cuesHead.style.display = "none";
+      mistakesHead.style.display = "none";
       counter.textContent = "";
     }
 
