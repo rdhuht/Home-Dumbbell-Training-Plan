@@ -1,0 +1,9 @@
+# 统一换行符，避免本地构建（CRLF）与 CI 构建（LF）产物不一致
+* text=auto eol=lf
+
+*.md   text
+*.py   text
+*.sh   text eol=lf
+*.yml  text
+*.css  text
+*.html text

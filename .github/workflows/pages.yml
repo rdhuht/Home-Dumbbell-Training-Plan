@@ -47,5 +47,6 @@ jobs:
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
           git add -A
-          git commit -q -m "Deploy site: ${GITHUB_SHA}"
+          # 内容无变化时允许空提交，避免 git commit 以非零码退出
+          git commit -q --allow-empty -m "Deploy site: ${GITHUB_SHA}"
           git push -q origin HEAD:gh-pages
